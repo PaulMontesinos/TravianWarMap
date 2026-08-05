@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Eternal War — Regional control map</title>
+<meta name="description" content="Regional control map for the Travian Community Week x2 gameworld: 87 regions, every village, control by alliance.">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="top">
+    <h1 data-i18n="title">The Eternal War — regional control</h1>
+    <span class="sub" id="hmeta"></span>
+    <span class="spacer"></span>
+    <div class="seg" role="group" aria-label="View">
+      <button id="tabMap" type="button" aria-pressed="true" data-i18n="map">Map</button>
+      <button id="tabTable" type="button" aria-pressed="false" data-i18n="tables">Tables</button>
+    </div>
+    <button class="ctl" id="lang" type="button" data-i18n-title="langTip" title="Switch language">EN</button>
+    <button class="ctl" id="theme" type="button" data-i18n-title="themeTip" title="Light / dark theme">◐</button>
+  </header>
+
+  <div class="filters">
+    <input class="ctl" id="search" type="search"
+           data-i18n-ph="searchPh" data-i18n-aria="searchAria"
+           placeholder="Search a player, alliance or village…"
+           aria-label="Search a player, alliance or village" autocomplete="off">
+    <label for="allySel" data-i18n="alliance">Alliance</label>
+    <select class="ctl" id="allySel" data-i18n-aria="alliance" aria-label="Alliance"><option value="">All</option></select>
+    <label for="playerSel" data-i18n="player">Player</label>
+    <select class="ctl" id="playerSel" data-i18n-aria="player" aria-label="Player"><option value="">All</option></select>
+    <div class="seg" role="group" aria-label="Region colouring">
+      <button id="modeAlly" type="button" aria-pressed="true"
+              data-i18n="modeAlly" data-i18n-title="modeAllyTip">Alliances</button>
+      <button id="modeCtrl" type="button" aria-pressed="false"
+              data-i18n="modeCtrl" data-i18n-title="modeCtrlTip">Dominance</button>
+    </div>
+    <button class="ctl" id="btnVil" type="button" aria-pressed="true" data-i18n="villages">Villages</button>
+    <button class="ctl" id="btnLbl" type="button" aria-pressed="true" data-i18n="labels">Labels</button>
+    <button class="ctl" id="reset" type="button" data-i18n="reset">Reset</button>
+  </div>
+
+  <div class="main">
+    <aside class="left">
+      <h2><span data-i18n="alliances">Alliances</span> <span class="tag" id="visCount"></span></h2>
+      <p class="hint" id="visHint" data-i18n="hideHint">Click an alliance to hide or show it on the map.</p>
+      <div class="scroll tall">
+        <table class="data" id="tblAlliances">
+          <thead><tr>
+            <th data-k="name" data-i18n="alliance">Alliance</th>
+            <th class="num" data-k="regions" data-i18n="colReg">Reg.</th>
+            <th class="num" data-k="vp" data-i18n="colVpd">VP/d</th>
+            <th class="num" data-k="pop" data-i18n="colPop">Pop.</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </aside>
+
+    <div id="mapwrap">
+      <canvas id="map"></canvas>
+      <div id="tip" role="tooltip"></div>
+      <div class="map-hud">
+        <button id="zin" type="button" data-i18n-aria="zoomIn" aria-label="Zoom in">+</button>
+        <button id="zout" type="button" data-i18n-aria="zoomOut" aria-label="Zoom out">−</button>
+        <button id="zfit" type="button" data-i18n-aria="fitAll" data-i18n-title="fitAll"
+                aria-label="Fit whole map" title="Fit whole map">⤢</button>
+        <span id="coords">—</span>
+      </div>
+    </div>
+
+    <aside>
+      <h2 data-i18n="selection">Selection</h2>
+      <div id="panel"></div>
+
+      <h2><span data-i18n="regions">Regions</span> <span class="tag" id="rcount"></span></h2>
+      <div class="scroll">
+        <table class="data" id="tblRegions">
+          <thead><tr>
+            <th data-k="name" data-i18n="colRegion">Region</th>
+            <th data-k="ctrl" data-i18n="colControl">Control</th>
+            <th class="num" data-k="share">%</th>
+            <th class="num" data-k="vp" data-i18n="colVp">VP</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </aside>
+  </div>
+
+  <div id="tableview">
+    <h2 data-i18n="allRegions">All regions</h2>
+    <table class="data" id="tvRegions">
+      <thead><tr>
+        <th data-i18n="colRegion">Region</th>
+        <th class="num" data-i18n="vpDay">VP/day</th>
+        <th data-i18n="ancientPower">Ancient power</th>
+        <th data-i18n="controller">Controller</th>
+        <th class="num" data-i18n="colShare">Share</th>
+        <th class="num" data-i18n="contestedPop">Contested pop.</th>
+        <th class="num" data-i18n="villages">Villages</th>
+        <th data-i18n="top5pop">Top 5 alliances (population)</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <h2 data-i18n="allAlliances">All alliances</h2>
+    <table class="data" id="tvAlliances">
+      <thead><tr>
+        <th data-i18n="alliance">Alliance</th>
+        <th class="num" data-i18n="regions">Regions</th>
+        <th class="num" data-i18n="vpDay">VP/day</th>
+        <th class="num" data-i18n="population">Population</th>
+        <th class="num" data-i18n="villages">Villages</th>
+        <th class="num" data-i18n="players">Players</th>
+        <th class="num" data-i18n="avgPop">Avg. pop./village</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<p id="loaderr" class="loaderr" hidden></p>
+<noscript>
+  <p class="loaderr">This map needs JavaScript to draw itself. — Cette carte a besoin de JavaScript.</p>
+</noscript>
+
+<script id="payload" type="application/octet-stream">/*__PAYLOAD__*/</script>
+<script>/*__JS__*/</script>
+</body>
+</html>

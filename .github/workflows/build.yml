@@ -1,0 +1,75 @@
+name: Build and publish the map
+
+# Travian regenerates map.sql once a day. This rebuilds the site from the
+# fresh dump and publishes it to GitHub Pages.
+on:
+  schedule:
+    # 23:45 UTC = 00:45 on the game server (UTC+1), i.e. shortly after Travian
+    # regenerates map.sql at server midnight. GitHub can start a scheduled run
+    # late under load, which only makes the data slightly older, never missing.
+    - cron: "45 23 * * *"
+  workflow_dispatch:        # lets you rebuild on demand from the Actions tab
+  push:
+    branches: [main]
+    paths-ignore:
+      - "README.md"
+      - "docs/**"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# never let two publishes race; let a fresh run replace a queued one
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+        # no pip install: build.py uses the standard library only
+
+      - name: Download today's map.sql
+        run: |
+          curl --fail --silent --show-error --location \
+               --retry 3 --retry-delay 10 --max-time 120 \
+               -A "eternal-war-map (static site generator)" \
+               -o map.sql "https://${SERVER}/map.sql"
+          ls -l map.sql
+          grep -c "INSERT INTO" map.sql
+        env:
+          SERVER: cw.x2.international.travian.com
+
+      - name: Build the site
+        run: |
+          python3 build.py \
+            --map map.sql \
+            --regions travian_regions_x2.json \
+            --terrain travian_terrain_x2.json \
+            --server "cw.x2.international.travian.com" \
+            --out site/index.html
+
+      - name: Check the build against the game's own numbers
+        run: python3 verify.py --map map.sql --regions travian_regions_x2.json || true
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

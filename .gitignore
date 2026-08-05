@@ -1,0 +1,14 @@
+# the daily dump is downloaded by the workflow, never committed
+map.sql
+map_*.sql
+history/
+
+# build output
+site/
+carte.html
+
+# local noise
+__pycache__/
+*.pyc
+.DS_Store
+secret.txt

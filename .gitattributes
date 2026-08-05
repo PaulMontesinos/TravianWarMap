@@ -1,0 +1,8 @@
+# Everything is stored with LF endings, whatever the contributor's OS.
+# The GitHub Actions runners are Linux: a stray CR inside a shell block in
+# build.yml would be passed on to curl or python and break the run.
+* text=auto eol=lf
+
+# Generated data files: keep them out of diffs, they are one huge line each.
+travian_regions_x2.json -diff
+travian_terrain_x2.json -diff

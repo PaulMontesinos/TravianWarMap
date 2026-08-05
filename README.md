@@ -4,7 +4,7 @@ An interactive map of the Travian *Community Week x2 — The Eternal War*
 gameworld: the 87 regions of the Ancient Europe map, every village on the
 server, and who controls what under the game's own rule.
 
-Live site: **https://YOUR-USERNAME.github.io/eternal-war-map/**
+Live site: **[https://paulmontesinos.github.io/TravianWarMap/](https://paulmontesinos.github.io/TravianWarMap/)**
 
 The site is one static HTML file. It rebuilds itself every day from the
 official `map.sql` dump and publishes to GitHub Pages — nothing to run by hand.
